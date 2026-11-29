@@ -2,6 +2,30 @@
 
 Aplicación de escritorio multiplataforma (Windows, macOs, Linux) que consiste en dos paneles (columnas) principales. El primer panel contiene pequeños componentes con funcionalidades básicas tal que al presionarlos, el segundo panel muestra el código fuente del componente.
 
+<div align="center">
+    <img src=".github/assets/main-screen.png" alt="Pantalla principal, apertura de la aplicación" width="720"/>
+    <p align="center">
+	    <em>Pantalla principal</em>
+    </p>
+    <br>
+</div>
+
+<div align="center">
+    <img src=".github/assets/rubik-widget.png" alt="Componente del Solucionador del cubo Rubik" width="720"/>
+    <p align="center">
+	    <em>Componente del Solucionador de cubo Rubik</em>
+	</p>
+	<br>
+</div>
+
+<div align="center">
+    <img src=".github/assets/code-column-screen.png" alt="Panel derecho de código fuente" width="720"/>
+	<p align="center">
+		<em>Panel izquierdo con código fuente impreso</em>
+	</p>
+	<br>
+</div>
+
 ## Documentación
 
 ### Capacidades del proyecto
