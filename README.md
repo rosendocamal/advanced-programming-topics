@@ -1,6 +1,6 @@
 # Proyecto de Tópicos Avanzados de Programación
 
-Aplicación de escritorio multiplataforma (Windows, macOs, Linux) que consiste en dos paneles (columnas) principales. El primer panel contiene pequeños componentes con funcionalidades básicas tal que al presionarlos, el segundo panel muestra el código fuente del componente.
+Aplicación de escritorio multiplataforma (Windows, macOS, Linux) que consiste en dos paneles (columnas) principales. El primer panel contiene pequeños componentes con funcionalidades básicas tal que al presionarlos, el segundo panel muestra el código fuente del componente.
 
 <div align="center">
     <img src=".github/assets/main-screen.png" alt="Pantalla principal, apertura de la aplicación" width="720"/>
@@ -30,9 +30,9 @@ Aplicación de escritorio multiplataforma (Windows, macOs, Linux) que consiste e
 
 ### Capacidades del proyecto
 
-La aplicación tiene dos funciones principales: mostrar componentes (en un panel izquierdo) y la de su código fuente (en el panel derecho). Los componentes se basan en mostrar un ícono y debajo de este, un botón que puede dar lugar a una animación o a una implementación de mini-aplicación. Mientras el panel de código fuente, muestra el código con el que fue construido cada componente y esto solo ocurre cuando se interactúa con cada uno de ellos. Además cuenta una barra horizontal ubicado en la zona inferior que incluye botones para limpiar el panel de código, minimizar o hacer _fullscreen_ y salir de la aplicación.
+La aplicación tiene dos funciones principales: mostrar componentes (en un panel izquierdo) y la de su código fuente (en el panel derecho). Los componentes se basan en mostrar un ícono y debajo de este, un botón que puede dar lugar a una animación o a una implementación de mini-aplicación. Mientras el panel de código fuente, muestra el código con el que fue construido cada componente y esto solo ocurre cuando se interactúa con cada uno de ellos. Además, cuenta una barra horizontal ubicado en la zona inferior que incluye botones para limpiar el panel de código, minimizar o hacer _fullscreen_ y salir de la aplicación.
 
-Hay un total de 15 componentes de los cuales 9 generan únicamente una animación que afecta su ícono, 3 son mini-aplicaciones (animación de _sunflower_, crónometro, solucionador de cubo Rubik), uno activa una canción, otro cambia las tonalidades del fondo de la aplicación principal, y el restante solo muestra la hora y fecha actuales.
+Hay un total de 15 componentes de los cuales 9 generan únicamente una animación que afecta su ícono, 3 son mini-aplicaciones (animación de _sunflower_, cronómetro, solucionador de cubo Rubik), uno activa una canción, otro cambia las tonalidades del fondo de la aplicación principal, y el restante solo muestra la hora y fecha actuales.
 
 ### Requisitos
 
