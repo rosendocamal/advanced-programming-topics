@@ -21,7 +21,7 @@ Aplicación de escritorio multiplataforma (Windows, macOS, Linux) que consiste e
 <div align="center">
     <img src=".github/assets/code-column-screen.png" alt="Panel derecho de código fuente" width="720"/>
 	<p align="center">
-		<em>Panel izquierdo con código fuente impreso</em>
+		<em>Panel derecho con código fuente impreso</em>
 	</p>
 	<br>
 </div>
