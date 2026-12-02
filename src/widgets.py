@@ -652,29 +652,87 @@ def rubik_cube_component(callback: SourceCallback) -> ft.Control:
 
 
 def heart_animation(callback: SourceCallback) -> ft.Control:
-    def animate_heart(e: ft.Event[ft.Button]) -> None:
-        is_broken = container.border_radius == METRICS.px(75)
-        container.border_radius = METRICS.px(10) if is_broken else METRICS.px(75)
-        container.bgcolor = ft.Colors.RED_300 if is_broken else ft.Colors.RED_600
-        container.update()
-        callback(_source(heart_animation))
+    broken = [False]
+    radius = METRICS.px(20)
+    heart_size = METRICS.px(60)
+    half = COMPONENT_SIZE / 2
 
-    container = ft.Container(
+    def heart_half(left: float) -> ft.Container:
+        return ft.Container(
+            left=left,
+            top=0,
+            width=COMPONENT_SIZE,
+            height=COMPONENT_SIZE,
+            bgcolor=ft.Colors.RED_600,
+            border_radius=radius,
+            alignment=ft.Alignment.CENTER,
+            content=ft.Icon(
+                ft.Icons.FAVORITE,
+                size=heart_size,
+                color=ft.Colors.WHITE,
+            ),
+        )
+
+    left_half = ft.Stack(
+        left=0,
+        top=0,
+        width=half,
+        height=COMPONENT_SIZE,
+        clip_behavior=ft.ClipBehavior.HARD_EDGE,
+        offset=ft.Offset(0, 0),
+        rotate=ft.Rotate(angle=0, alignment=ft.Alignment.CENTER),
+        animate_offset=ft.Animation(
+            duration=500,
+            curve=ft.AnimationCurve.EASE_OUT,
+        ),
+        animate_rotation=ft.Animation(
+            duration=500,
+            curve=ft.AnimationCurve.EASE_IN_OUT,
+        ),
+        controls=[heart_half(0)],
+    )
+    right_half = ft.Stack(
+        left=half,
+        top=0,
+        width=half,
+        height=COMPONENT_SIZE,
+        clip_behavior=ft.ClipBehavior.HARD_EDGE,
+        offset=ft.Offset(0, 0),
+        rotate=ft.Rotate(angle=0, alignment=ft.Alignment.CENTER),
+        animate_offset=ft.Animation(
+            duration=500,
+            curve=ft.AnimationCurve.EASE_OUT,
+        ),
+        animate_rotation=ft.Animation(
+            duration=500,
+            curve=ft.AnimationCurve.EASE_IN_OUT,
+        ),
+        controls=[heart_half(-half)],
+    )
+    preview = ft.Stack(
         width=COMPONENT_SIZE,
         height=COMPONENT_SIZE,
-        bgcolor=ft.Colors.RED_600,
-        border_radius=METRICS.px(75),
-        animate=ft.Animation(
-            duration=DEFAULT_ANIMATION_DURATION_MS,
-            curve=ft.AnimationCurve.BOUNCE_OUT,
-        ),
-        alignment=ft.Alignment.CENTER,
-        content=ft.Icon(
-            ft.Icons.FAVORITE,
-            size=METRICS.px(60),
-            color=ft.Colors.WHITE,
-        ),
+        controls=[left_half, right_half],
     )
+
+    def animate_heart(e: ft.Event[ft.Button]) -> None:
+        broken[0] = not broken[0]
+        amount = 1.0 if broken[0] else 0.0
+        left_half.offset = ft.Offset(-0.22 * amount, 0.04 * amount)
+        right_half.offset = ft.Offset(0.22 * amount, 0.04 * amount)
+        angle = 0.12 * amount
+        left_half.rotate = ft.Rotate(
+            angle=-angle,
+            alignment=ft.Alignment.CENTER,
+        )
+        right_half.rotate = ft.Rotate(
+            angle=angle,
+            alignment=ft.Alignment.CENTER,
+        )
+        left_half.update()
+        right_half.update()
+        callback(_source(heart_animation))
+
     button = ft.Button(
         color=ft.Colors.WHITE,
         bgcolor=PALETTE.button,
@@ -684,34 +742,104 @@ def heart_animation(callback: SourceCallback) -> ft.Control:
     return ft.SafeArea(
         content=ft.Column(
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            controls=[container, button],
+            controls=[preview, button],
         )
     )
 
 
 def phone_animation(callback: SourceCallback) -> ft.Control:
-    def animate_phone(e: ft.Event[ft.Button]) -> None:
-        container.scale = 1.3 if container.scale == 1.0 else 1.0
-        container.update()
-        callback(_source(phone_animation))
+    ringing = [False]
+    ring_size = COMPONENT_SIZE * 0.65
+    ring_animation = ft.Animation(
+        duration=650,
+        curve=ft.AnimationCurve.EASE_OUT,
+    )
 
+    def ring() -> ft.Container:
+        return ft.Container(
+            width=ring_size,
+            height=ring_size,
+            border=ft.Border.all(METRICS.px(2), ft.Colors.WHITE_70),
+            border_radius=ring_size / 2,
+            scale=1.0,
+            opacity=0,
+            animate_scale=ring_animation,
+            animate_opacity=ring_animation,
+        )
+
+    ring_one = ring()
+    ring_two = ring()
+    preview = ft.Stack(
+        width=COMPONENT_SIZE,
+        height=COMPONENT_SIZE,
+        alignment=ft.Alignment.CENTER,
+        controls=[
+            ring_one,
+            ring_two,
+            ft.Icon(
+                ft.Icons.PHONE,
+                size=METRICS.px(60),
+                color=ft.Colors.WHITE,
+            ),
+        ],
+    )
     container = ft.Container(
         width=COMPONENT_SIZE,
         height=COMPONENT_SIZE,
         bgcolor=ft.Colors.TEAL_400,
         border_radius=METRICS.px(30),
-        scale=1.0,
-        animate_scale=ft.Animation(
-            duration=DEFAULT_ANIMATION_DURATION_MS,
+        rotate=ft.Rotate(angle=0, alignment=ft.Alignment.CENTER),
+        animate_rotation=ft.Animation(
+            duration=120,
+            curve=ft.AnimationCurve.EASE_IN_OUT,
+        ),
+        animate=ft.Animation(
+            duration=250,
             curve=ft.AnimationCurve.EASE_IN_OUT,
         ),
         alignment=ft.Alignment.CENTER,
-        content=ft.Icon(
-            ft.Icons.PHONE,
-            size=METRICS.px(60),
-            color=ft.Colors.WHITE,
-        ),
+        content=preview,
     )
+
+    async def animate_phone(e: ft.Event[ft.Button]) -> None:
+        if ringing[0]:
+            return
+        ringing[0] = True
+        container.bgcolor = ft.Colors.TEAL_600
+        for _ in range(3):
+            for angle in (0.12, -0.12, 0.08, -0.08, 0.0):
+                container.rotate = ft.Rotate(
+                    angle=angle,
+                    alignment=ft.Alignment.CENTER,
+                )
+                container.update()
+                await asyncio.sleep(0.06)
+            ring_one.scale = 1.5
+            ring_one.opacity = 0
+            ring_two.scale = 1.5
+            ring_two.opacity = 0
+            ring_one.update()
+            ring_two.update()
+            await asyncio.sleep(0.05)
+            ring_one.scale = 1.0
+            ring_one.opacity = 0.9
+            ring_two.scale = 1.0
+            ring_two.opacity = 0.9
+            ring_one.update()
+            ring_two.update()
+            await asyncio.sleep(0.45)
+        ring_one.scale = 1.0
+        ring_one.opacity = 0
+        ring_two.scale = 1.0
+        ring_two.opacity = 0
+        container.rotate = ft.Rotate(angle=0, alignment=ft.Alignment.CENTER)
+        container.bgcolor = ft.Colors.TEAL_400
+        ring_one.update()
+        ring_two.update()
+        container.update()
+        ringing[0] = False
+        callback(_source(phone_animation))
+
     button = ft.Button(
         color=ft.Colors.WHITE,
         bgcolor=PALETTE.button,
@@ -727,57 +855,57 @@ def phone_animation(callback: SourceCallback) -> ft.Control:
 
 
 def ball_animation(callback: SourceCallback) -> ft.Control:
-    async def animate_ball(e: ft.Event[ft.Button]) -> None:
-        for _ in range(3):
-            container.border_radius = 0
-            container.bgcolor = ft.Colors.PURPLE_ACCENT
-            container.content = ft.Icon(
-                ft.Icons.CHANGE_HISTORY,
-                size=METRICS.px(60),
-                color=ft.Colors.WHITE,
-            )
-            container.offset = ft.Offset(0, -0.5)
-            container.update()
-            await asyncio.sleep(0.15)
-
-            container.offset = ft.Offset(0, 0)
-            container.update()
-            await asyncio.sleep(0.15)
-
-            container.border_radius = COMPONENT_SIZE / 2
-            container.bgcolor = ft.Colors.ORANGE_ACCENT
-            container.content = ft.Icon(
-                ft.Icons.SPORTS_BASKETBALL,
-                size=METRICS.px(60),
-                color=ft.Colors.WHITE,
-            )
-            container.offset = ft.Offset(0, -0.3)
-            container.update()
-            await asyncio.sleep(0.12)
-
-            container.offset = ft.Offset(0, 0)
-            container.update()
-            await asyncio.sleep(0.12)
-
-        callback(_source(ball_animation))
-
-    container = ft.Container(
-        width=COMPONENT_SIZE,
-        height=COMPONENT_SIZE,
+    bouncing = [False]
+    ball_size = COMPONENT_SIZE * 0.72
+    bounce_animation = ft.Animation(
+        duration=220,
+        curve=ft.AnimationCurve.EASE_OUT,
+    )
+    ball = ft.Container(
+        width=ball_size,
+        height=ball_size,
         bgcolor=ft.Colors.ORANGE_ACCENT,
-        border_radius=COMPONENT_SIZE / 2,
+        border_radius=ball_size / 2,
         offset=ft.Offset(0, 0),
-        animate_offset=ft.Animation(
-            duration=120,
-            curve=ft.AnimationCurve.EASE_OUT,
-        ),
+        scale=ft.Scale(scale_x=1, scale_y=1),
+        animate_offset=bounce_animation,
+        animate_scale=bounce_animation,
         alignment=ft.Alignment.CENTER,
         content=ft.Icon(
-            icon=ft.Icons.SPORTS_BASKETBALL,
-            size=METRICS.px(60),
+            ft.Icons.SPORTS_BASKETBALL,
+            size=METRICS.px(44),
             color=ft.Colors.WHITE,
         ),
     )
+    preview = ft.Container(
+        width=COMPONENT_SIZE,
+        height=COMPONENT_SIZE,
+        alignment=ft.Alignment.CENTER,
+        content=ball,
+    )
+
+    async def animate_ball(e: ft.Event[ft.Button]) -> None:
+        if bouncing[0]:
+            return
+        bouncing[0] = True
+        for _ in range(3):
+            ball.offset = ft.Offset(0, -0.2)
+            ball.scale = ft.Scale(scale_x=0.9, scale_y=1.12)
+            ball.update()
+            await asyncio.sleep(0.18)
+            ball.offset = ft.Offset(0, 0)
+            ball.scale = ft.Scale(scale_x=1.18, scale_y=0.82)
+            ball.update()
+            await asyncio.sleep(0.12)
+            ball.scale = ft.Scale(scale_x=1, scale_y=1)
+            ball.update()
+            await asyncio.sleep(0.16)
+        ball.offset = ft.Offset(0, 0)
+        ball.scale = ft.Scale(scale_x=1, scale_y=1)
+        ball.update()
+        bouncing[0] = False
+        callback(_source(ball_animation))
+
     button = ft.Button(
         color=ft.Colors.WHITE,
         bgcolor=PALETTE.button,
@@ -787,7 +915,7 @@ def ball_animation(callback: SourceCallback) -> ft.Control:
     return ft.SafeArea(
         content=ft.Column(
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            controls=[container, button],
+            controls=[preview, button],
         )
     )
 
