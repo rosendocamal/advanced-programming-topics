@@ -1,6 +1,7 @@
 import flet as ft
-import threading, tkinter
+import threading
 import widgets as widget
+from layout import screen_metrics
 
 
 class State:
@@ -9,15 +10,11 @@ class State:
 s = State()
 sem = threading.Semaphore()
 
-tk = tkinter.Tk()
-
-SCREEN_WIDTH = tk.winfo_screenwidth()
-SCREEN_HEIGHT = tk.winfo_screenheight()
-SCREEN_800 = int(SCREEN_WIDTH / 2.4)
-SCREEN_250 = int(SCREEN_WIDTH / 7.68)
-BORDER_RADIUS_20 = 20
-MARGIN_15 = 15
-PADDING_30 = 30
+SCREEN_800 = screen_metrics.panel
+SCREEN_250 = screen_metrics.px(250)
+BORDER_RADIUS_20 = screen_metrics.border_radius
+MARGIN_15 = screen_metrics.margin
+PADDING_30 = screen_metrics.padding
 
 CODE_TXT_VALUE = "Selecciona un botón para generar un evento."
 
@@ -29,8 +26,8 @@ def main(page: ft.Page):
     page.theme_mode = ft.ThemeMode.DARK
     page.adaptive = False
     page.window.resizable = True
-    page.window.min_height = SCREEN_WIDTH
-    page.window.min_height = SCREEN_HEIGHT
+    page.window.min_width = screen_metrics.min_window_width
+    page.window.min_height = screen_metrics.min_window_height
     page.window.focused = False
     page.window.prevent_close = True
     page.window.full_screen = False

@@ -2,9 +2,9 @@ import flet as ft
 import inspect, math, random, time, logging, asyncio, os, datetime, platform, subprocess
 from dataclasses import dataclass
 from rubik_view import open_rubik_interface
-from main import SCREEN_WIDTH
+from layout import screen_metrics
 
-COMPONENT_SIZE = int(SCREEN_WIDTH / 12.8)
+COMPONENT_SIZE = screen_metrics.component_size
 DEFAULT_ANIMATION_DURATION_MS = 600
 
 def opacity_animation(callback):
