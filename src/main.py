@@ -1,11 +1,18 @@
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 
 import flet as ft
 
 import widgets as widget
-from layout import Palette, get_palette, screen_metrics, set_palette
+from layout import (
+    Palette,
+    ScreenMetrics,
+    get_palette,
+    screen_metrics,
+    set_palette,
+)
 
 CODE_TXT_VALUE = "Selecciona un botón para generar un evento."
 PALETTE_ANIMATION_MS = 400
@@ -46,6 +53,7 @@ class WindowConfig:
 class Dashboard:
     def __init__(self, page: ft.Page) -> None:
         self.page = page
+        self.metrics = screen_metrics
         self.palette: Palette = get_palette()
         self.page.bgcolor = self.palette.page_bg
         self.code_text = ft.Text(
@@ -68,6 +76,7 @@ class Dashboard:
         self.right_panel: ft.Container | None = None
         self.bottom_bar: ft.BottomAppBar | None = None
         self.bottom_bar_buttons: list[ft.IconButton] = []
+        self._refresh_generation = 0
 
     def show_code(self, code: str = "") -> None:
         self.code_text.value = code
@@ -109,28 +118,60 @@ class Dashboard:
         match event.type:
             case ft.WindowEventType.ENTER_FULL_SCREEN:
                 self._set_full_screen_icon(ft.Icons.FULLSCREEN_EXIT)
+                self._schedule_layout_refresh()
             case ft.WindowEventType.LEAVE_FULL_SCREEN:
                 self._set_full_screen_icon(ft.Icons.FULLSCREEN)
+                self._schedule_layout_refresh()
+            case (
+                ft.WindowEventType.RESIZED
+                | ft.WindowEventType.MAXIMIZE
+                | ft.WindowEventType.RESTORE
+            ):
+                self._schedule_layout_refresh()
 
     def _set_full_screen_icon(self, icon: str) -> None:
         self.full_screen_button.icon = icon
         self.full_screen_button.update()
 
+    def _schedule_layout_refresh(self) -> None:
+        self._refresh_generation += 1
+        generation = self._refresh_generation
+        self.page.run_task(self._refresh_layout, generation)
+
+    async def _refresh_layout(self, generation: int) -> None:
+        await asyncio.sleep(0.15)
+        if generation != self._refresh_generation:
+            return
+        width = int(self.page.window.width or self.metrics.width)
+        height = int(self.page.window.height or self.metrics.height)
+        metrics = ScreenMetrics.from_size(width, height)
+        if metrics == self.metrics:
+            return
+        self.metrics = metrics
+        widget.apply_metrics(metrics)
+        self.component_widgets = widget.build_widgets(
+            self.show_code,
+            self.apply_palette,
+        )
+        self.page.clean()
+        self.page.add(*self.build_layout())
+        self.page.update()
+
     def _left_panel(self) -> ft.Control:
         self.grid = ft.GridView(
             expand=True,
-            runs_count=screen_metrics.grid_columns,
-            child_aspect_ratio=screen_metrics.grid_aspect_ratio,
-            spacing=screen_metrics.grid_spacing,
-            run_spacing=screen_metrics.grid_spacing,
+            runs_count=self.metrics.grid_columns,
+            child_aspect_ratio=self.metrics.grid_aspect_ratio,
+            spacing=self.metrics.grid_spacing,
+            run_spacing=self.metrics.grid_spacing,
             controls=self.component_widgets,
         )
         self.left_panel = ft.Container(
             expand=True,
-            margin=screen_metrics.margin,
-            padding=screen_metrics.padding,
+            margin=self.metrics.margin,
+            padding=self.metrics.padding,
             bgcolor=self.palette.left_panel,
-            border_radius=screen_metrics.border_radius,
+            border_radius=self.metrics.border_radius,
             content=self.grid,
             alignment=ft.Alignment.CENTER,
             animate=ft.Animation(
@@ -143,10 +184,10 @@ class Dashboard:
     def _right_panel(self) -> ft.Control:
         self.right_panel = ft.Container(
             expand=True,
-            margin=screen_metrics.margin,
-            padding=screen_metrics.padding,
+            margin=self.metrics.margin,
+            padding=self.metrics.padding,
             bgcolor=self.palette.right_panel,
-            border_radius=screen_metrics.border_radius,
+            border_radius=self.metrics.border_radius,
             content=ft.Column(
                 expand=True,
                 scroll=ft.ScrollMode.ALWAYS,
@@ -180,8 +221,8 @@ class Dashboard:
             exit_button,
         ]
         self.bottom_bar = ft.BottomAppBar(
-            margin=screen_metrics.margin,
-            border_radius=ft.BorderRadius.all(screen_metrics.border_radius),
+            margin=self.metrics.margin,
+            border_radius=ft.BorderRadius.all(self.metrics.border_radius),
             bgcolor=self.palette.bottom_bar,
             content=ft.Row(
                 controls=[

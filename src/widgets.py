@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING
 
 import flet as ft
 
-from layout import get_palette, screen_metrics
+from layout import ScreenMetrics, get_palette, screen_metrics
 
 if TYPE_CHECKING:
     import numpy as np
@@ -42,6 +42,12 @@ _palette_callback: PaletteCallback | None = None
 def _refresh_palette() -> None:
     global PALETTE
     PALETTE = get_palette()
+
+
+def apply_metrics(metrics: ScreenMetrics) -> None:
+    global METRICS, COMPONENT_SIZE
+    METRICS = metrics
+    COMPONENT_SIZE = metrics.component_size
 
 
 @cache
