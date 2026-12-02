@@ -85,8 +85,6 @@ class Dashboard:
 
     def _left_panel(self) -> ft.Control:
         return ft.Container(
-            width=screen_metrics.panel,
-            height=screen_metrics.panel,
             expand=True,
             margin=screen_metrics.margin,
             padding=screen_metrics.padding,
@@ -95,7 +93,7 @@ class Dashboard:
             content=ft.GridView(
                 expand=True,
                 runs_count=screen_metrics.grid_columns,
-                child_aspect_ratio=1.0,
+                child_aspect_ratio=screen_metrics.grid_aspect_ratio,
                 spacing=screen_metrics.grid_spacing,
                 run_spacing=screen_metrics.grid_spacing,
                 controls=self.component_widgets,
@@ -105,15 +103,13 @@ class Dashboard:
 
     def _right_panel(self) -> ft.Control:
         return ft.Container(
-            width=screen_metrics.panel,
-            height=screen_metrics.panel,
             expand=True,
             margin=screen_metrics.margin,
             padding=screen_metrics.padding,
             bgcolor=ft.Colors.WHITE_10,
             border_radius=screen_metrics.border_radius,
             content=ft.Column(
-                width=screen_metrics.panel,
+                expand=True,
                 scroll=ft.ScrollMode.ALWAYS,
                 controls=[self.code_text],
             ),
