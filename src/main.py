@@ -5,9 +5,10 @@ from dataclasses import dataclass
 import flet as ft
 
 import widgets as widget
-from layout import screen_metrics
+from layout import Palette, get_palette, screen_metrics, set_palette
 
 CODE_TXT_VALUE = "Selecciona un botón para generar un evento."
+PALETTE_ANIMATION_MS = 400
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,18 +46,28 @@ class WindowConfig:
 class Dashboard:
     def __init__(self, page: ft.Page) -> None:
         self.page = page
+        self.palette: Palette = get_palette()
+        self.page.bgcolor = self.palette.page_bg
         self.code_text = ft.Text(
             value=CODE_TXT_VALUE,
-            color=ft.Colors.PINK_ACCENT,
+            color=self.palette.accent,
             italic=True,
         )
         self.full_screen_button = ft.IconButton(
-            hover_color=ft.Colors.PINK_ACCENT,
+            hover_color=self.palette.accent,
             icon=ft.Icons.FULLSCREEN,
             icon_color=ft.Colors.WHITE,
             on_click=self.toggle_full_screen,
         )
-        self.component_widgets = widget.build_widgets(self.show_code)
+        self.component_widgets = widget.build_widgets(
+            self.show_code,
+            self.apply_palette,
+        )
+        self.grid: ft.GridView | None = None
+        self.left_panel: ft.Container | None = None
+        self.right_panel: ft.Container | None = None
+        self.bottom_bar: ft.BottomAppBar | None = None
+        self.bottom_bar_buttons: list[ft.IconButton] = []
 
     def show_code(self, code: str = "") -> None:
         self.code_text.value = code
@@ -72,6 +83,28 @@ class Dashboard:
         self.page.window.full_screen = not self.page.window.full_screen
         self.page.update()
 
+    def apply_palette(self, key: str) -> None:
+        palette = set_palette(key)
+        self.palette = palette
+        self.page.bgcolor = palette.page_bg
+        self.code_text.color = palette.accent
+        self.full_screen_button.hover_color = palette.accent
+        for button in self.bottom_bar_buttons:
+            button.hover_color = palette.accent
+        if self.left_panel is not None:
+            self.left_panel.bgcolor = palette.left_panel
+        if self.right_panel is not None:
+            self.right_panel.bgcolor = palette.right_panel
+        if self.bottom_bar is not None:
+            self.bottom_bar.bgcolor = palette.bottom_bar
+        self.component_widgets = widget.build_widgets(
+            self.show_code,
+            self.apply_palette,
+        )
+        if self.grid is not None:
+            self.grid.controls = self.component_widgets
+        self.page.update()
+
     def on_window_event(self, event: ft.WindowEvent) -> None:
         match event.type:
             case ft.WindowEventType.ENTER_FULL_SCREEN:
@@ -84,29 +117,35 @@ class Dashboard:
         self.full_screen_button.update()
 
     def _left_panel(self) -> ft.Control:
-        return ft.Container(
+        self.grid = ft.GridView(
+            expand=True,
+            runs_count=screen_metrics.grid_columns,
+            child_aspect_ratio=screen_metrics.grid_aspect_ratio,
+            spacing=screen_metrics.grid_spacing,
+            run_spacing=screen_metrics.grid_spacing,
+            controls=self.component_widgets,
+        )
+        self.left_panel = ft.Container(
             expand=True,
             margin=screen_metrics.margin,
             padding=screen_metrics.padding,
-            bgcolor=ft.Colors.PINK_ACCENT,
+            bgcolor=self.palette.left_panel,
             border_radius=screen_metrics.border_radius,
-            content=ft.GridView(
-                expand=True,
-                runs_count=screen_metrics.grid_columns,
-                child_aspect_ratio=screen_metrics.grid_aspect_ratio,
-                spacing=screen_metrics.grid_spacing,
-                run_spacing=screen_metrics.grid_spacing,
-                controls=self.component_widgets,
-            ),
+            content=self.grid,
             alignment=ft.Alignment.CENTER,
+            animate=ft.Animation(
+                duration=PALETTE_ANIMATION_MS,
+                curve=ft.AnimationCurve.EASE_IN_OUT,
+            ),
         )
+        return self.left_panel
 
     def _right_panel(self) -> ft.Control:
-        return ft.Container(
+        self.right_panel = ft.Container(
             expand=True,
             margin=screen_metrics.margin,
             padding=screen_metrics.padding,
-            bgcolor=ft.Colors.WHITE_10,
+            bgcolor=self.palette.right_panel,
             border_radius=screen_metrics.border_radius,
             content=ft.Column(
                 expand=True,
@@ -114,33 +153,46 @@ class Dashboard:
                 controls=[self.code_text],
             ),
             alignment=ft.Alignment.TOP_LEFT,
+            animate=ft.Animation(
+                duration=PALETTE_ANIMATION_MS,
+                curve=ft.AnimationCurve.EASE_IN_OUT,
+            ),
         )
+        return self.right_panel
 
     def _bottom_bar(self) -> ft.Control:
-        return ft.BottomAppBar(
+        clear_button = ft.IconButton(
+            hover_color=self.palette.accent,
+            icon=ft.Icons.CLEAR_ROUNDED,
+            icon_color=ft.Colors.WHITE,
+            on_click=self.clean_code,
+        )
+        exit_button = ft.IconButton(
+            hover_color=self.palette.accent,
+            icon=ft.Icons.EXIT_TO_APP,
+            icon_color=ft.Colors.WHITE,
+            on_click=self.close_app,
+            on_long_press=self.close_app,
+        )
+        self.bottom_bar_buttons = [
+            clear_button,
+            self.full_screen_button,
+            exit_button,
+        ]
+        self.bottom_bar = ft.BottomAppBar(
             margin=screen_metrics.margin,
             border_radius=ft.BorderRadius.all(screen_metrics.border_radius),
-            bgcolor=ft.Colors.PINK_ACCENT_100,
+            bgcolor=self.palette.bottom_bar,
             content=ft.Row(
                 controls=[
                     ft.Container(expand=True),
-                    ft.IconButton(
-                        hover_color=ft.Colors.PINK_ACCENT,
-                        icon=ft.Icons.CLEAR_ROUNDED,
-                        icon_color=ft.Colors.WHITE,
-                        on_click=self.clean_code,
-                    ),
+                    clear_button,
                     self.full_screen_button,
-                    ft.IconButton(
-                        hover_color=ft.Colors.PINK_ACCENT,
-                        icon=ft.Icons.EXIT_TO_APP,
-                        icon_color=ft.Colors.WHITE,
-                        on_click=self.close_app,
-                        on_long_press=self.close_app,
-                    ),
+                    exit_button,
                 ]
             ),
         )
+        return self.bottom_bar
 
     def build_layout(self) -> list[ft.Control]:
         return [

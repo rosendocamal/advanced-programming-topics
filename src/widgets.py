@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING
 
 import flet as ft
 
-from layout import screen_metrics
+from layout import get_palette, screen_metrics
 
 if TYPE_CHECKING:
     import numpy as np
@@ -31,9 +31,17 @@ if TYPE_CHECKING:
 METRICS = screen_metrics
 COMPONENT_SIZE = METRICS.component_size
 DEFAULT_ANIMATION_DURATION_MS = 600
+PALETTE = get_palette()
 
 SourceCallback = Callable[[str], None]
+PaletteCallback = Callable[[str], None]
 WidgetFactory = Callable[[SourceCallback], ft.Control]
+_palette_callback: PaletteCallback | None = None
+
+
+def _refresh_palette() -> None:
+    global PALETTE
+    PALETTE = get_palette()
 
 
 @cache
@@ -60,7 +68,7 @@ def opacity_animation(callback: SourceCallback) -> ft.Control:
     )
     button = ft.Button(
         color=ft.Colors.WHITE,
-        bgcolor=ft.Colors.PINK_ACCENT_400,
+        bgcolor=PALETTE.button,
         content="¡Tocáme!",
         on_click=animate_opacity,
         align=ft.Alignment.CENTER,
@@ -87,7 +95,7 @@ def rotation_animation(callback: SourceCallback) -> ft.Control:
     )
     button = ft.Button(
         color=ft.Colors.WHITE,
-        bgcolor=ft.Colors.PINK_ACCENT_400,
+        bgcolor=PALETTE.button,
         content="¡Presióname!",
         on_click=animate_rotation,
     )
@@ -117,7 +125,7 @@ def scale_animation(callback: SourceCallback) -> ft.Control:
         ),
     )
     button = ft.Button(
-        bgcolor=ft.Colors.PINK_ACCENT_400,
+        bgcolor=PALETTE.button,
         content="¡Hazme tuyo!",
         on_click=animate_scale,
     )
@@ -151,7 +159,7 @@ def color_morph_animation(callback: SourceCallback) -> ft.Control:
     )
     button = ft.Button(
         color=ft.Colors.WHITE,
-        bgcolor=ft.Colors.PINK_ACCENT_400,
+        bgcolor=PALETTE.button,
         content="¡Transfórmame!",
         on_click=animate_morph,
     )
@@ -186,7 +194,7 @@ def offset_slide_animation(callback: SourceCallback) -> ft.Control:
     )
     button = ft.Button(
         color=ft.Colors.WHITE,
-        bgcolor=ft.Colors.PINK_ACCENT_400,
+        bgcolor=PALETTE.button,
         content="¡Deslízame!",
         on_click=animate_offset,
     )
@@ -208,7 +216,7 @@ def flip_switcher_animation(callback: SourceCallback) -> ft.Control:
         content=ft.Icon(
             ft.Icons.ROCKET_LAUNCH,
             size=METRICS.px(60),
-            color=ft.Colors.PINK_ACCENT,
+            color=PALETTE.accent,
         ),
     )
     icon_b = ft.Container(
@@ -238,7 +246,7 @@ def flip_switcher_animation(callback: SourceCallback) -> ft.Control:
 
     button = ft.Button(
         color=ft.Colors.WHITE,
-        bgcolor=ft.Colors.PINK_ACCENT_400,
+        bgcolor=PALETTE.button,
         content="¡Cámbiamelo!",
         on_click=animate_switch,
     )
@@ -403,7 +411,7 @@ def sunflower_animation(callback: SourceCallback) -> ft.Control:
     )
     button = ft.Button(
         color=ft.Colors.WHITE,
-        bgcolor=ft.Colors.PINK_ACCENT_400,
+        bgcolor=PALETTE.button,
         content="¡Florece!",
         on_click=open_sunflower,
         align=ft.Alignment.CENTER,
@@ -571,7 +579,7 @@ def timer_animation(callback: SourceCallback) -> ft.Control:
     )
     button = ft.Button(
         color=ft.Colors.WHITE,
-        bgcolor=ft.Colors.PINK_ACCENT_400,
+        bgcolor=PALETTE.button,
         content="¡Apúrate!",
         on_click=open_timer,
         align=ft.Alignment.CENTER,
@@ -634,7 +642,7 @@ def rubik_cube_component(callback: SourceCallback) -> ft.Control:
                 ),
                 ft.Button(
                     color=ft.Colors.WHITE,
-                    bgcolor=ft.Colors.PINK_ACCENT_400,
+                    bgcolor=PALETTE.button,
                     content="Resolver Cubo",
                     on_click=enter_rubik_ui,
                 ),
@@ -669,7 +677,7 @@ def heart_animation(callback: SourceCallback) -> ft.Control:
     )
     button = ft.Button(
         color=ft.Colors.WHITE,
-        bgcolor=ft.Colors.PINK_ACCENT_400,
+        bgcolor=PALETTE.button,
         content="¡Rómpeme!",
         on_click=animate_heart,
     )
@@ -706,7 +714,7 @@ def phone_animation(callback: SourceCallback) -> ft.Control:
     )
     button = ft.Button(
         color=ft.Colors.WHITE,
-        bgcolor=ft.Colors.PINK_ACCENT_400,
+        bgcolor=PALETTE.button,
         content="¡Llámame!",
         on_click=animate_phone,
     )
@@ -772,7 +780,7 @@ def ball_animation(callback: SourceCallback) -> ft.Control:
     )
     button = ft.Button(
         color=ft.Colors.WHITE,
-        bgcolor=ft.Colors.PINK_ACCENT_400,
+        bgcolor=PALETTE.button,
         content="¡Bótame!",
         on_click=animate_ball,
     )
@@ -808,7 +816,7 @@ def sound_box_component(callback: SourceCallback) -> ft.Control:
 
     return ft.Container(
         on_click=play_audio,
-        bgcolor=ft.Colors.PINK_900,
+        bgcolor=PALETTE.sound_card,
         border_radius=METRICS.px(12),
         padding=METRICS.px(12),
         alignment=ft.Alignment.CENTER,
@@ -876,7 +884,7 @@ def color_palette_component(callback: SourceCallback) -> ft.Control:
                     ],
                     alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                 ),
-                bgcolor=ft.Colors.PURPLE_900,
+                bgcolor=PALETTE.palette_row,
                 padding=METRICS.px(6),
                 border_radius=METRICS.px(5),
                 ink=True,
@@ -885,20 +893,8 @@ def color_palette_component(callback: SourceCallback) -> ft.Control:
 
     def change_theme(e: ft.TapEvent) -> None:
         palette_type = str(e.control.data)
-        page = e.page
-
-        if palette_type == "color1":
-            card_container.bgcolor = ft.Colors.BLUE_GREY_800
-            page.bgcolor = ft.Colors.BLUE_900
-        elif palette_type == "color2":
-            card_container.bgcolor = ft.Colors.DEEP_PURPLE_800
-            page.bgcolor = ft.Colors.INDIGO_900
-        elif palette_type == "color3":
-            card_container.bgcolor = ft.Colors.BROWN_800
-            page.bgcolor = ft.Colors.DEEP_ORANGE_900
-
-        card_container.update()
-        page.update()
+        if _palette_callback is not None:
+            _palette_callback(palette_type)
         callback(_source(color_palette_component))
 
     card_container = ft.Container(
@@ -920,6 +916,13 @@ def color_palette_component(callback: SourceCallback) -> ft.Control:
                     ],
                     alignment=ft.MainAxisAlignment.CENTER,
                     spacing=METRICS.px(5),
+                ),
+                gesture_detector(
+                    "default",
+                    "Rosa",
+                    ft.Colors.PINK_ACCENT_400,
+                    ft.Colors.PINK_ACCENT_100,
+                    ft.Colors.PINK_900,
                 ),
                 gesture_detector(
                     "color1",
@@ -946,7 +949,7 @@ def color_palette_component(callback: SourceCallback) -> ft.Control:
             alignment=ft.MainAxisAlignment.CENTER,
             spacing=METRICS.px(4),
         ),
-        bgcolor=ft.Colors.PURPLE_700,
+        bgcolor=PALETTE.palette_card,
         border_radius=ft.BorderRadius.all(METRICS.px(15)),
         padding=METRICS.px(8),
         on_click=None,
@@ -1018,7 +1021,13 @@ COMPONENTS: tuple[ComponentSpec, ...] = (
 )
 
 
-def build_widgets(callback: SourceCallback) -> list[ft.Control]:
+def build_widgets(
+    callback: SourceCallback,
+    palette_callback: PaletteCallback | None = None,
+) -> list[ft.Control]:
+    global _palette_callback
+    _palette_callback = palette_callback
+    _refresh_palette()
     return [spec.build(callback) for spec in COMPONENTS]
 
 
