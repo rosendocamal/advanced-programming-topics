@@ -131,6 +131,7 @@ def scale_animation(callback: SourceCallback) -> ft.Control:
         ),
     )
     button = ft.Button(
+        color=ft.Colors.WHITE,
         bgcolor=PALETTE.button,
         content="¡Hazme tuyo!",
         on_click=animate_scale,
