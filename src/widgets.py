@@ -712,7 +712,7 @@ def phone_animation(callback: SourceCallback) -> ft.Control:
 
 
 def ball_animation(callback: SourceCallback) -> ft.Control:
-    def animate_ball(e: ft.Event[ft.Button]) -> None:
+    async def animate_ball(e: ft.Event[ft.Button]) -> None:
         for _ in range(3):
             container.border_radius = 0
             container.bgcolor = ft.Colors.PURPLE_ACCENT
@@ -723,11 +723,11 @@ def ball_animation(callback: SourceCallback) -> ft.Control:
             )
             container.offset = ft.Offset(0, -0.5)
             container.update()
-            time.sleep(0.15)
+            await asyncio.sleep(0.15)
 
             container.offset = ft.Offset(0, 0)
             container.update()
-            time.sleep(0.15)
+            await asyncio.sleep(0.15)
 
             container.border_radius = COMPONENT_SIZE / 2
             container.bgcolor = ft.Colors.ORANGE_ACCENT
@@ -738,11 +738,11 @@ def ball_animation(callback: SourceCallback) -> ft.Control:
             )
             container.offset = ft.Offset(0, -0.3)
             container.update()
-            time.sleep(0.12)
+            await asyncio.sleep(0.12)
 
             container.offset = ft.Offset(0, 0)
             container.update()
-            time.sleep(0.12)
+            await asyncio.sleep(0.12)
 
         callback(_source(ball_animation))
 
