@@ -1,6 +1,6 @@
 import flet as ft
 import threading, tkinter
-import components as widget
+import widgets as widget
 
 
 class State:
