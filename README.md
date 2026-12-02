@@ -101,23 +101,23 @@ flowchart TD
         Main --> PanelIzq[Panel izquierdo]
         Main --> PanelDer[Panel de código fuente]
         Main --> Barra[Barra inferior]
-        PanelIzq --> Componentes[src/components.py]
+        PanelIzq --> Widgets[src/widgets.py]
     end
 
-    subgraph Componentes
-        Componentes --> Animaciones[Animaciones y controles visuales]
-        Componentes --> Sunflower[Girasol]
-        Componentes --> Timer[Cronómetro]
-        Componentes --> Audio[Reproducción de audio]
-        Componentes --> Paleta[Paleta de colores]
-        Componentes --> Reloj[Fecha y hora]
-        Componentes --> RubikComponente[Entrada al cubo Rubik]
+    subgraph WidgetSet[Widgets]
+        Widgets --> Animaciones[Animaciones y controles visuales]
+        Widgets --> Sunflower[Girasol]
+        Widgets --> Timer[Cronómetro]
+        Widgets --> Audio[Reproducción de audio]
+        Widgets --> Paleta[Paleta de colores]
+        Widgets --> Reloj[Fecha y hora]
+        Widgets --> RubikComponente[Entrada al cubo Rubik]
     end
 
-    RubikComponente --> RubikUI[src/rubik_view.py]
+    RubikComponente --> RubikUI[Interfaz Rubik]
     RubikUI --> Estado[RubikCubeState]
     RubikUI --> Kociemba[Kociemba]
-    RubikUI --> Camara[src/camera_scanner.py]
+    RubikUI --> Camara[Captura de cámara]
     Camara --> OpenCV[OpenCV]
     Camara --> NumPy[NumPy]
     RubikUI --> Sonidos[Generación y reproducción de WAV]
@@ -133,14 +133,6 @@ flowchart TD
     Barra --> Limpiar[Limpiar código]
     Barra --> Pantalla[Pantalla completa]
     Barra --> Cerrar[Cerrar aplicación]
-
-    subgraph Plataformas
-        Windows[Windows]
-        Mac[macOS]
-        Linux[Linux]
-    end
-
-    Flet --> Plataformas
 ```
 
 ## Roadmap
