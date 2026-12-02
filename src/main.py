@@ -1,5 +1,7 @@
-import flet as ft
 import threading
+
+import flet as ft
+
 import widgets as widget
 from layout import screen_metrics
 
@@ -35,7 +37,7 @@ def main(page: ft.Page):
     page.window.frameless = True
     page.window.maximized = True
     
-    def show_code(code = str()):
+    def show_code(code: str = ""):
         code_txt.value = code
         code_txt.update()
 
@@ -63,23 +65,7 @@ def main(page: ft.Page):
             finally:
                 sem.release()
 
-    widgets = [
-        widget.opacity_animation(show_code),
-        widget.rotation_animation(show_code),
-        widget.scale_animation(show_code),
-        widget.color_morph_animation(show_code),
-        widget.offset_slide_animation(show_code),
-        widget.flip_switcher_animation(show_code),
-        widget.sunflower_animation(show_code),
-        widget.timer_animation(show_code),
-        widget.rubik_cube_component(show_code),
-        widget.heart_animation(show_code),
-        widget.phone_animation(show_code),
-        widget.ball_animation(show_code),
-        widget.sound_box_component(show_code),
-        widget.color_palette_component(show_code),
-        widget.clock_component(show_code),
-    ]
+    component_widgets = widget.build_widgets(show_code)
     
     page.add(
         ft.SafeArea(
@@ -97,12 +83,11 @@ def main(page: ft.Page):
                         border_radius=BORDER_RADIUS_20,
                         content=ft.GridView(
                                 expand=True,
-                                runs_count=3,
-                                max_extent=SCREEN_250,
+                                runs_count=screen_metrics.grid_columns,
                                 child_aspect_ratio=1.0,
-                                spacing=3,
-                                run_spacing=3,
-                                controls=widgets
+                                spacing=screen_metrics.grid_spacing,
+                                run_spacing=screen_metrics.grid_spacing,
+                                controls=component_widgets
                         ),
                         alignment=ft.Alignment.CENTER,
                     ),
