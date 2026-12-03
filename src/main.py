@@ -16,6 +16,16 @@ from layout import (
 
 CODE_TXT_VALUE = "Selecciona un botón para generar un evento."
 PALETTE_ANIMATION_MS = 400
+CODE_FONT_FAMILY = "JetBrains Mono"
+CODE_FONT_SIZE = 14
+CODE_LINE_HEIGHT = 1.45
+
+
+def _fenced_python(code: str) -> str:
+    fence = "```"
+    while fence in code:
+        fence += "`"
+    return f"{fence}python\n{code.rstrip()}\n{fence}"
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,6 +70,14 @@ class Dashboard:
             value=CODE_TXT_VALUE,
             color=self.palette.accent,
             italic=True,
+            size=self.metrics.font(CODE_FONT_SIZE),
+        )
+        self.code_viewer = ft.Markdown(
+            value="",
+            extension_set=ft.MarkdownExtensionSet.NONE,
+            code_theme=self._code_theme(),
+            code_style_sheet=self._code_style_sheet(),
+            visible=False,
         )
         self.full_screen_button = ft.IconButton(
             hover_color=self.palette.accent,
@@ -78,8 +96,68 @@ class Dashboard:
         self.bottom_bar_buttons: list[ft.IconButton] = []
         self._refresh_generation = 0
 
-    def show_code(self, code: str = "") -> None:
-        self.code_text.value = code
+    def _code_theme(self) -> ft.MarkdownCustomCodeTheme:
+        code = self.palette.code
+        text = ft.TextStyle(
+            color=code.foreground,
+            font_family=CODE_FONT_FAMILY,
+            font_family_fallback=["monospace"],
+            size=self.metrics.font(CODE_FONT_SIZE),
+            height=CODE_LINE_HEIGHT,
+        )
+        return ft.MarkdownCustomCodeTheme(
+            root=text,
+            code=text,
+            keyword=ft.TextStyle(
+                color=code.keyword,
+                weight=ft.FontWeight.W_600,
+            ),
+            function=ft.TextStyle(color=code.function),
+            class_name=ft.TextStyle(
+                color=code.function,
+                weight=ft.FontWeight.W_600,
+            ),
+            string=ft.TextStyle(color=code.string),
+            comment=ft.TextStyle(color=code.comment, italic=True),
+            number=ft.TextStyle(color=code.number),
+            literal=ft.TextStyle(color=code.number),
+            built_in=ft.TextStyle(color=code.builtin),
+            builtin_name=ft.TextStyle(color=code.builtin),
+            operator=ft.TextStyle(color=code.operator),
+            params=ft.TextStyle(color=code.foreground),
+            meta=ft.TextStyle(color=code.meta),
+            title=ft.TextStyle(color=code.function),
+            name=ft.TextStyle(color=code.foreground),
+            variable=ft.TextStyle(color=code.foreground),
+        )
+
+    def _code_style_sheet(self) -> ft.MarkdownStyleSheet:
+        return ft.MarkdownStyleSheet(
+            codeblock_decoration=ft.BoxDecoration(
+                bgcolor=self.palette.code.background,
+                border_radius=ft.BorderRadius.all(self.metrics.px(8)),
+            ),
+            codeblock_padding=ft.Padding.all(self.metrics.px(12)),
+            codeblock_alignment=ft.MainAxisAlignment.START,
+        )
+
+    def _sync_code_typography(self) -> None:
+        self.code_text.size = self.metrics.font(CODE_FONT_SIZE)
+        self.code_viewer.code_theme = self._code_theme()
+        self.code_viewer.code_style_sheet = self._code_style_sheet()
+
+    def show_code(self, code: str = CODE_TXT_VALUE) -> None:
+        if code == CODE_TXT_VALUE:
+            self.code_viewer.visible = False
+            self.code_text.visible = True
+            self.code_text.update()
+            self.code_viewer.update()
+            return
+
+        self.code_text.visible = False
+        self.code_viewer.value = _fenced_python(code)
+        self.code_viewer.visible = True
+        self.code_viewer.update()
         self.code_text.update()
 
     def clean_code(self, _event: ft.Event[ft.IconButton]) -> None:
@@ -97,6 +175,7 @@ class Dashboard:
         self.palette = palette
         self.page.bgcolor = palette.page_bg
         self.code_text.color = palette.accent
+        self._sync_code_typography()
         self.full_screen_button.hover_color = palette.accent
         for button in self.bottom_bar_buttons:
             button.hover_color = palette.accent
@@ -149,6 +228,7 @@ class Dashboard:
             return
         self.metrics = metrics
         widget.apply_metrics(metrics)
+        self._sync_code_typography()
         self.component_widgets = widget.build_widgets(
             self.show_code,
             self.apply_palette,
@@ -190,8 +270,9 @@ class Dashboard:
             border_radius=self.metrics.border_radius,
             content=ft.Column(
                 expand=True,
+                spacing=0,
                 scroll=ft.ScrollMode.ALWAYS,
-                controls=[self.code_text],
+                controls=[self.code_text, self.code_viewer],
             ),
             alignment=ft.Alignment.TOP_LEFT,
             animate=ft.Animation(
@@ -254,6 +335,9 @@ def main(page: ft.Page) -> None:
     page.horizontal_alignment = ft.CrossAxisAlignment.STRETCH
     page.theme_mode = ft.ThemeMode.DARK
     page.adaptive = False
+    page.fonts = {
+        CODE_FONT_FAMILY: "assets/fonts/JetBrainsMono-Regular.ttf",
+    }
 
     dashboard = Dashboard(page)
     WindowConfig.from_metrics().apply(page)
