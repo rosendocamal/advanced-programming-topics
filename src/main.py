@@ -13,6 +13,7 @@ from layout import (
     screen_metrics,
     set_palette,
 )
+from shimmer import AppShimmer
 
 CODE_TXT_VALUE = "Selecciona un botón para generar un evento."
 PALETTE_ANIMATION_MS = 400
@@ -68,7 +69,9 @@ class Dashboard:
         self.metrics = screen_metrics
         self.palette: Palette = get_palette()
         self.page.bgcolor = self.palette.page_bg
+        self.shimmer = AppShimmer(page)
         self._code_animation_generation = 0
+        self._closing = False
         self.code_text = ft.Text(
             value=CODE_TXT_VALUE,
             color=self.palette.accent,
@@ -103,6 +106,9 @@ class Dashboard:
         self.bottom_bar: ft.BottomAppBar | None = None
         self.bottom_bar_buttons: list[ft.IconButton] = []
         self._refresh_generation = 0
+
+    def start(self) -> None:
+        self.shimmer.start_startup(self.metrics)
 
     def _code_text_style(self) -> ft.TextStyle:
         code = self.palette.code
@@ -221,7 +227,13 @@ class Dashboard:
         self.show_code(CODE_TXT_VALUE)
 
     async def close_app(self, _event: ft.Event[ft.IconButton]) -> None:
-        await self.page.window.destroy()
+        if self._closing:
+            return
+        self._closing = True
+        try:
+            await self.shimmer.show_close(self.metrics, self.palette)
+        finally:
+            await self.page.window.destroy()
 
     def toggle_full_screen(self, _event: ft.Event[ft.IconButton]) -> None:
         self.page.window.full_screen = not self.page.window.full_screen
@@ -403,6 +415,7 @@ def main(page: ft.Page) -> None:
     dashboard = Dashboard(page)
     WindowConfig.from_metrics().apply(page)
     page.window.on_event = dashboard.on_window_event
+    dashboard.start()
     page.add(*dashboard.build_layout())
 
 
