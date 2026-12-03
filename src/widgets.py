@@ -748,6 +748,7 @@ def phone_animation(callback: SourceCallback) -> ft.Control:
     )
 
     async def animate_phone(e: ft.Event[ft.Button]) -> None:
+        callback(_source(phone_animation))
         if ringing[0]:
             return
         ringing[0] = True
@@ -784,7 +785,6 @@ def phone_animation(callback: SourceCallback) -> ft.Control:
         ring_two.update()
         container.update()
         ringing[0] = False
-        callback(_source(phone_animation))
 
     button = ft.Button(
         color=ft.Colors.WHITE,
@@ -831,6 +831,7 @@ def ball_animation(callback: SourceCallback) -> ft.Control:
     )
 
     async def animate_ball(e: ft.Event[ft.Button]) -> None:
+        callback(_source(ball_animation))
         if bouncing[0]:
             return
         bouncing[0] = True
@@ -850,7 +851,6 @@ def ball_animation(callback: SourceCallback) -> ft.Control:
         ball.scale = ft.Scale(scale_x=1, scale_y=1)
         ball.update()
         bouncing[0] = False
-        callback(_source(ball_animation))
 
     button = ft.Button(
         color=ft.Colors.WHITE,
@@ -895,17 +895,27 @@ def sound_box_component(callback: SourceCallback) -> ft.Control:
         padding=METRICS.px(12),
         alignment=ft.Alignment.CENTER,
         content=ft.Column(
+            alignment=ft.MainAxisAlignment.CENTER,
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            tight=True,
+            spacing=METRICS.px(4),
             controls=[
-                ft.Icon(
-                    ft.Icons.MUSIC_NOTE,
-                    color=ft.Colors.WHITE,
-                    size=METRICS.px(40),
+                ft.Row(
+                    alignment=ft.MainAxisAlignment.CENTER,
+                    controls=[
+                        ft.Icon(
+                            ft.Icons.MUSIC_NOTE,
+                            color=ft.Colors.WHITE,
+                            size=METRICS.px(40),
+                        ),
+                    ],
                 ),
                 ft.Text(
                     value="Caja de Sonidos",
                     color=ft.Colors.WHITE,
                     weight=ft.FontWeight.BOLD,
+                    text_align=ft.TextAlign.CENTER,
+                    max_lines=2,
                 ),
             ],
         ),
@@ -966,10 +976,23 @@ def color_palette_component(callback: SourceCallback) -> ft.Control:
         )
 
     def change_theme(e: ft.TapEvent) -> None:
+        callback(_source(color_palette_component))
         palette_type = str(e.control.data)
         if _palette_callback is not None:
             _palette_callback(palette_type)
+
+    def reset_palette(_event: ft.Event[ft.IconButton]) -> None:
         callback(_source(color_palette_component))
+        if _palette_callback is not None:
+            _palette_callback("default")
+
+    reset_button = ft.IconButton(
+        icon=ft.Icons.RESTART_ALT,
+        icon_color=ft.Colors.WHITE,
+        tooltip="Restablecer paleta Rosa",
+        on_click=reset_palette,
+        visible=PALETTE.key != "default",
+    )
 
     card_container = ft.Container(
         content=ft.Column(
@@ -992,13 +1015,6 @@ def color_palette_component(callback: SourceCallback) -> ft.Control:
                     spacing=METRICS.px(5),
                 ),
                 gesture_detector(
-                    "default",
-                    "Rosa",
-                    ft.Colors.PINK_ACCENT_400,
-                    ft.Colors.PINK_ACCENT_100,
-                    ft.Colors.PINK_900,
-                ),
-                gesture_detector(
                     "color1",
                     "Color 1",
                     ft.Colors.BLUE_400,
@@ -1019,6 +1035,10 @@ def color_palette_component(callback: SourceCallback) -> ft.Control:
                     ft.Colors.ORANGE_400,
                     ft.Colors.AMBER_400,
                 ),
+                ft.Row(
+                    alignment=ft.MainAxisAlignment.CENTER,
+                    controls=[reset_button],
+                ),
             ],
             alignment=ft.MainAxisAlignment.CENTER,
             spacing=METRICS.px(4),
@@ -1032,10 +1052,36 @@ def color_palette_component(callback: SourceCallback) -> ft.Control:
     return ft.SafeArea(card_container)
 
 
+class _LiveClockText(ft.Text):
+    def __init__(self) -> None:
+        super().__init__(
+            value=datetime.datetime.now().strftime("%H:%M:%S"),
+            color=ft.Colors.WHITE,
+            weight=ft.FontWeight.BOLD,
+            size=METRICS.font(16),
+        )
+        self._task: Future[None] | None = None
+
+    def did_mount(self) -> None:
+        super().did_mount()
+        self._task = self.page.run_task(self._tick)
+
+    def will_unmount(self) -> None:
+        task = self._task
+        self._task = None
+        if task is not None:
+            task.cancel()
+        super().will_unmount()
+
+    async def _tick(self) -> None:
+        while True:
+            self.value = datetime.datetime.now().strftime("%H:%M:%S")
+            self.update()
+            await asyncio.sleep(1)
+
+
 def clock_component(callback: SourceCallback) -> ft.Control:
-    now = datetime.datetime.now()
-    time_str = now.strftime("%H:%M")
-    date_str = now.strftime("%d/%m/%Y")
+    date_str = datetime.datetime.now().strftime("%d/%m/%Y")
 
     def show_clock_info(e: ft.Event[ft.Container]) -> None:
         callback(_source(clock_component))
@@ -1048,12 +1094,7 @@ def clock_component(callback: SourceCallback) -> ft.Control:
                     color=ft.Colors.WHITE,
                     size=METRICS.px(30),
                 ),
-                ft.Text(
-                    value=time_str,
-                    color=ft.Colors.WHITE,
-                    weight=ft.FontWeight.BOLD,
-                    size=METRICS.font(16),
-                ),
+                _LiveClockText(),
                 ft.Text(
                     value=date_str,
                     color=ft.Colors.WHITE_70,
