@@ -63,6 +63,20 @@ def _compute_grid(
 
 
 @dataclass(frozen=True, slots=True)
+class CodePalette:
+    background: str
+    foreground: str
+    keyword: str
+    function: str
+    string: str
+    comment: str
+    number: str
+    builtin: str
+    operator: str
+    meta: str
+
+
+@dataclass(frozen=True, slots=True)
 class Palette:
     key: str
     label: str
@@ -75,6 +89,7 @@ class Palette:
     palette_card: str
     palette_row: str
     sound_card: str
+    code: CodePalette
 
 
 PALETTES: dict[str, Palette] = {
@@ -90,6 +105,18 @@ PALETTES: dict[str, Palette] = {
         palette_card=ft.Colors.PURPLE_700,
         palette_row=ft.Colors.PURPLE_900,
         sound_card=ft.Colors.PINK_900,
+        code=CodePalette(
+            background=ft.Colors.TRANSPARENT,
+            foreground=ft.Colors.WHITE,
+            keyword=ft.Colors.PINK_200,
+            function=ft.Colors.PINK_100,
+            string=ft.Colors.GREEN_300,
+            comment=ft.Colors.WHITE_38,
+            number=ft.Colors.AMBER_200,
+            builtin=ft.Colors.CYAN_200,
+            operator=ft.Colors.WHITE_70,
+            meta=ft.Colors.PURPLE_200,
+        ),
     ),
     "color1": Palette(
         key="color1",
@@ -103,6 +130,18 @@ PALETTES: dict[str, Palette] = {
         palette_card=ft.Colors.BLUE_GREY_800,
         palette_row=ft.Colors.BLUE_GREY_900,
         sound_card=ft.Colors.BLUE_GREY_900,
+        code=CodePalette(
+            background=ft.Colors.TRANSPARENT,
+            foreground=ft.Colors.WHITE,
+            keyword=ft.Colors.BLUE_200,
+            function=ft.Colors.LIGHT_BLUE_200,
+            string=ft.Colors.GREEN_300,
+            comment=ft.Colors.WHITE_38,
+            number=ft.Colors.AMBER_200,
+            builtin=ft.Colors.CYAN_200,
+            operator=ft.Colors.BLUE_GREY_200,
+            meta=ft.Colors.PURPLE_200,
+        ),
     ),
     "color2": Palette(
         key="color2",
@@ -116,6 +155,18 @@ PALETTES: dict[str, Palette] = {
         palette_card=ft.Colors.DEEP_PURPLE_800,
         palette_row=ft.Colors.INDIGO_900,
         sound_card=ft.Colors.INDIGO_900,
+        code=CodePalette(
+            background=ft.Colors.TRANSPARENT,
+            foreground=ft.Colors.WHITE,
+            keyword=ft.Colors.CYAN_200,
+            function=ft.Colors.LIGHT_BLUE_200,
+            string=ft.Colors.LIGHT_GREEN_200,
+            comment=ft.Colors.WHITE_38,
+            number=ft.Colors.AMBER_200,
+            builtin=ft.Colors.TEAL_200,
+            operator=ft.Colors.BLUE_GREY_200,
+            meta=ft.Colors.PURPLE_200,
+        ),
     ),
     "color3": Palette(
         key="color3",
@@ -129,6 +180,18 @@ PALETTES: dict[str, Palette] = {
         palette_card=ft.Colors.BROWN_800,
         palette_row=ft.Colors.DEEP_ORANGE_900,
         sound_card=ft.Colors.DEEP_ORANGE_900,
+        code=CodePalette(
+            background=ft.Colors.TRANSPARENT,
+            foreground=ft.Colors.WHITE,
+            keyword=ft.Colors.ORANGE_200,
+            function=ft.Colors.AMBER_200,
+            string=ft.Colors.LIGHT_GREEN_200,
+            comment=ft.Colors.WHITE_38,
+            number=ft.Colors.YELLOW_200,
+            builtin=ft.Colors.TEAL_200,
+            operator=ft.Colors.WHITE_70,
+            meta=ft.Colors.PINK_200,
+        ),
     ),
 }
 
