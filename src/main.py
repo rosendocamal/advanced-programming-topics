@@ -19,6 +19,8 @@ PALETTE_ANIMATION_MS = 400
 CODE_FONT_FAMILY = "JetBrains Mono"
 CODE_FONT_SIZE = 14
 CODE_LINE_HEIGHT = 1.45
+CODE_ANIMATION_MS = 520
+CODE_ANIMATION_FRAME_MS = 32
 
 
 def _fenced_python(code: str) -> str:
@@ -66,6 +68,7 @@ class Dashboard:
         self.metrics = screen_metrics
         self.palette: Palette = get_palette()
         self.page.bgcolor = self.palette.page_bg
+        self._code_animation_generation = 0
         self.code_text = ft.Text(
             value=CODE_TXT_VALUE,
             color=self.palette.accent,
@@ -77,6 +80,11 @@ class Dashboard:
             extension_set=ft.MarkdownExtensionSet.NONE,
             code_theme=self._code_theme(),
             code_style_sheet=self._code_style_sheet(),
+        )
+        self.code_shader = ft.ShaderMask(
+            shader=self._identity_gradient(),
+            blend_mode=ft.BlendMode.MODULATE,
+            content=self.code_viewer,
             visible=False,
         )
         self.full_screen_button = ft.IconButton(
@@ -141,24 +149,67 @@ class Dashboard:
             codeblock_alignment=ft.MainAxisAlignment.START,
         )
 
+    def _identity_gradient(self) -> ft.LinearGradient:
+        return ft.LinearGradient(
+            begin=ft.Alignment(-1, -1),
+            end=ft.Alignment(1, 1),
+            colors=[ft.Colors.WHITE, ft.Colors.WHITE],
+        )
+
+    def _sweep_gradient(self, progress: float) -> ft.LinearGradient:
+        position = -1.6 + 3.2 * progress
+        return ft.LinearGradient(
+            begin=ft.Alignment(position - 0.6, position - 0.6),
+            end=ft.Alignment(position + 0.6, position + 0.6),
+            colors=[
+                ft.Colors.WHITE,
+                self.palette.code.keyword,
+                self.palette.code.function,
+                ft.Colors.WHITE,
+            ],
+            stops=[0.0, 0.35, 0.65, 1.0],
+        )
+
     def _sync_code_typography(self) -> None:
         self.code_text.size = self.metrics.font(CODE_FONT_SIZE)
         self.code_viewer.code_theme = self._code_theme()
         self.code_viewer.code_style_sheet = self._code_style_sheet()
 
     def show_code(self, code: str = CODE_TXT_VALUE) -> None:
+        self._code_animation_generation += 1
+        generation = self._code_animation_generation
         if code == CODE_TXT_VALUE:
-            self.code_viewer.visible = False
+            self.code_shader.visible = False
             self.code_text.visible = True
             self.code_text.update()
-            self.code_viewer.update()
+            self.code_shader.update()
             return
 
         self.code_text.visible = False
         self.code_viewer.value = _fenced_python(code)
-        self.code_viewer.visible = True
+        self.code_shader.shader = self._identity_gradient()
+        self.code_shader.visible = True
         self.code_viewer.update()
         self.code_text.update()
+        self.code_shader.update()
+        self.page.run_task(self._animate_code_colors, generation)
+
+    async def _animate_code_colors(self, generation: int) -> None:
+        await asyncio.sleep(CODE_ANIMATION_FRAME_MS / 1000)
+        if generation != self._code_animation_generation:
+            return
+        frames = max(1, CODE_ANIMATION_MS // CODE_ANIMATION_FRAME_MS)
+        for frame in range(frames + 1):
+            if generation != self._code_animation_generation:
+                return
+            progress = frame / frames
+            eased = 1 - (1 - progress) ** 3
+            self.code_shader.shader = self._sweep_gradient(eased)
+            self.code_shader.update()
+            await asyncio.sleep(CODE_ANIMATION_FRAME_MS / 1000)
+        if generation == self._code_animation_generation:
+            self.code_shader.shader = self._identity_gradient()
+            self.code_shader.update()
 
     def clean_code(self, _event: ft.Event[ft.IconButton]) -> None:
         self.show_code(CODE_TXT_VALUE)
@@ -174,6 +225,8 @@ class Dashboard:
         palette = set_palette(key)
         self.palette = palette
         self.page.bgcolor = palette.page_bg
+        self._code_animation_generation += 1
+        self.code_shader.shader = self._identity_gradient()
         self.code_text.color = palette.accent
         self._sync_code_typography()
         self.full_screen_button.hover_color = palette.accent
@@ -228,6 +281,8 @@ class Dashboard:
             return
         self.metrics = metrics
         widget.apply_metrics(metrics)
+        self._code_animation_generation += 1
+        self.code_shader.shader = self._identity_gradient()
         self._sync_code_typography()
         self.component_widgets = widget.build_widgets(
             self.show_code,
@@ -272,7 +327,7 @@ class Dashboard:
                 expand=True,
                 spacing=0,
                 scroll=ft.ScrollMode.ALWAYS,
-                controls=[self.code_text, self.code_viewer],
+                controls=[self.code_text, self.code_shader],
             ),
             alignment=ft.Alignment.TOP_LEFT,
             animate=ft.Animation(
