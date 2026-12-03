@@ -77,7 +77,7 @@ class Dashboard:
         )
         self.code_viewer = ft.Markdown(
             value="",
-            extension_set=ft.MarkdownExtensionSet.NONE,
+            extension_set=ft.MarkdownExtensionSet.GITHUB_FLAVORED,
             code_theme=self._code_theme(),
             code_style_sheet=self._code_style_sheet(),
         )
@@ -104,15 +104,20 @@ class Dashboard:
         self.bottom_bar_buttons: list[ft.IconButton] = []
         self._refresh_generation = 0
 
-    def _code_theme(self) -> ft.MarkdownCustomCodeTheme:
+    def _code_text_style(self) -> ft.TextStyle:
         code = self.palette.code
-        text = ft.TextStyle(
+        return ft.TextStyle(
             color=code.foreground,
+            bgcolor=code.background,
             font_family=CODE_FONT_FAMILY,
             font_family_fallback=["monospace"],
             size=self.metrics.font(CODE_FONT_SIZE),
             height=CODE_LINE_HEIGHT,
         )
+
+    def _code_theme(self) -> ft.MarkdownCustomCodeTheme:
+        code = self.palette.code
+        text = self._code_text_style()
         return ft.MarkdownCustomCodeTheme(
             root=text,
             code=text,
@@ -141,6 +146,7 @@ class Dashboard:
 
     def _code_style_sheet(self) -> ft.MarkdownStyleSheet:
         return ft.MarkdownStyleSheet(
+            code_text_style=self._code_text_style(),
             codeblock_decoration=ft.BoxDecoration(
                 bgcolor=self.palette.code.background,
                 border_radius=ft.BorderRadius.all(self.metrics.px(8)),
@@ -391,7 +397,7 @@ def main(page: ft.Page) -> None:
     page.theme_mode = ft.ThemeMode.DARK
     page.adaptive = False
     page.fonts = {
-        CODE_FONT_FAMILY: "assets/fonts/JetBrainsMono-Regular.ttf",
+        CODE_FONT_FAMILY: "fonts/JetBrainsMono-Regular.ttf",
     }
 
     dashboard = Dashboard(page)
