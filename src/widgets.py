@@ -410,13 +410,13 @@ def sunflower_animation(callback: SourceCallback) -> ft.Control:
     flower_preview = ft.Container(
         width=COMPONENT_SIZE,
         height=COMPONENT_SIZE,
-        bgcolor=ft.Colors.BROWN_700,
+        bgcolor=ft.Colors.PINK_300,
         border_radius=COMPONENT_SIZE / 2,
         alignment=ft.Alignment.CENTER,
         content=ft.Icon(
             ft.Icons.LOCAL_FLORIST_ROUNDED,
             size=METRICS.px(70),
-            color=ft.Colors.AMBER_300,
+            color=ft.Colors.WHITE,
         ),
     )
     button = ft.Button(
