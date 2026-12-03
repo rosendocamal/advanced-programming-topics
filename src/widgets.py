@@ -995,7 +995,8 @@ def color_palette_component(callback: SourceCallback) -> ft.Control:
         icon_color=ft.Colors.WHITE,
         tooltip="Restablecer paleta Rosa",
         on_click=reset_palette,
-        visible=PALETTE.key != "default",
+        disabled=PALETTE.key == "default",
+        opacity=0 if PALETTE.key == "default" else 1,
     )
 
     card_container = ft.Container(
