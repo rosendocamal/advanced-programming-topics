@@ -175,11 +175,14 @@ class Dashboard:
             end=ft.Alignment(position + 0.6, position + 0.6),
             colors=[
                 ft.Colors.WHITE,
-                self.palette.code.keyword,
-                self.palette.code.function,
+                ft.Colors.PINK_ACCENT,
+                ft.Colors.PINK_200,
+                ft.Colors.PINK_100,
+                ft.Colors.CYAN_200,
+                ft.Colors.PINK_ACCENT,
                 ft.Colors.WHITE,
             ],
-            stops=[0.0, 0.35, 0.65, 1.0],
+            stops=[0.0, 0.16, 0.33, 0.5, 0.66, 0.83, 1.0],
         )
 
     def _sync_code_typography(self) -> None:
