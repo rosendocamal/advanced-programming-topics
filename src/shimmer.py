@@ -312,15 +312,25 @@ class AppShimmer:
         )
 
     def _closing_gradient(self, palette: Palette) -> ft.LinearGradient:
-        return ft.LinearGradient(
-            begin=ft.Alignment(-1, 0),
-            end=ft.Alignment(1, 0),
-            colors=[
+        if palette.key == "default":
+            colors = [
+                palette.bottom_bar,
+                palette.button,
+                palette.accent,
+                palette.button,
+                palette.bottom_bar,
+            ]
+        else:
+            colors = [
                 palette.left_panel,
                 palette.accent,
                 palette.palette_card,
                 palette.accent,
                 palette.left_panel,
-            ],
+            ]
+        return ft.LinearGradient(
+            begin=ft.Alignment(-1, 0),
+            end=ft.Alignment(1, 0),
+            colors=colors,
             stops=[0.0, 0.25, 0.5, 0.75, 1.0],
         )
