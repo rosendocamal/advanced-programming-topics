@@ -315,11 +315,10 @@ class AppShimmer:
         if palette.key == "default":
             colors = [
                 palette.bottom_bar,
-                palette.button,
-                palette.accent,
-                palette.button,
+                palette.left_panel,
                 palette.bottom_bar,
             ]
+            stops = [0.0, 0.5, 1.0]
         else:
             colors = [
                 palette.left_panel,
@@ -328,9 +327,10 @@ class AppShimmer:
                 palette.accent,
                 palette.left_panel,
             ]
+            stops = [0.0, 0.25, 0.5, 0.75, 1.0]
         return ft.LinearGradient(
             begin=ft.Alignment(-1, 0),
             end=ft.Alignment(1, 0),
             colors=colors,
-            stops=[0.0, 0.25, 0.5, 0.75, 1.0],
+            stops=stops,
         )
