@@ -102,6 +102,11 @@ flowchart TD
         Main --> PanelDer[Panel de código fuente]
         Main --> Barra[Barra inferior]
         PanelIzq --> Widgets[src/widgets.py]
+        Main --> Layout[src/layout.py]
+        Main --> Shimmer[src/shimmer.py]
+        Layout --> Metrics[ScreenMetrics / GridLayout]
+        Layout --> Palettes[PALETTES / Palette]
+        Shimmer --> Ciclo[Shimmer de inicio y cierre]
     end
 
     subgraph WidgetSet[Widgets]
