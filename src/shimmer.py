@@ -12,6 +12,7 @@ STARTUP_SETTLE_SECONDS = 1.0
 SHIMMER_PERIOD_MS = 1000
 SHIMMER_SETTLE_MS = 1000
 CLOSE_TOTAL_SECONDS = 2.0
+CLOSE_FRAME_SECONDS = 0.05
 CLOSE_FADE_MS = 2000
 
 
@@ -60,6 +61,9 @@ class AppShimmer:
         self._overlay = overlay.control
         self.page.overlay.append(overlay.control)
         self.page.update()
+        if self._overlay is not overlay.control:
+            return
+        await asyncio.sleep(CLOSE_FRAME_SECONDS)
         if self._overlay is not overlay.control:
             return
         fade_layer = overlay.fade_layer
@@ -313,9 +317,9 @@ class AppShimmer:
             end=ft.Alignment(1, 0),
             colors=[
                 palette.left_panel,
-                palette.page_bg,
                 palette.accent,
-                palette.page_bg,
+                palette.palette_card,
+                palette.accent,
                 palette.left_panel,
             ],
             stops=[0.0, 0.25, 0.5, 0.75, 1.0],
