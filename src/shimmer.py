@@ -99,6 +99,17 @@ class AppShimmer:
             if closing
             else self._startup_gradient(active_palette)
         )
+        layers: list[ft.Control] = []
+        if not closing:
+            layers.append(
+                ft.Container(
+                    left=0,
+                    top=0,
+                    right=0,
+                    bottom=0,
+                    content=self._main_surfaces(metrics, active_palette),
+                )
+            )
         shimmer_layer = ft.Container(
             left=0,
             top=0,
@@ -120,7 +131,7 @@ class AppShimmer:
                 content=self._skeleton(metrics, active_palette),
             ),
         )
-        layers: list[ft.Control] = [shimmer_layer]
+        layers.append(shimmer_layer)
         fade_layer: ft.Container | None = None
         if closing:
             fade_layer = ft.Container(
@@ -148,6 +159,46 @@ class AppShimmer:
             control=control,
             shimmer_layer=shimmer_layer,
             fade_layer=fade_layer,
+        )
+
+    def _main_surfaces(
+        self,
+        metrics: ScreenMetrics,
+        palette: Palette,
+    ) -> ft.Control:
+        return ft.Column(
+            expand=True,
+            spacing=0,
+            controls=[
+                ft.Row(
+                    expand=True,
+                    spacing=0,
+                    controls=[
+                        ft.Container(
+                            expand=True,
+                            margin=metrics.margin,
+                            bgcolor=palette.left_panel,
+                            border_radius=ft.BorderRadius.all(
+                                metrics.border_radius
+                            ),
+                        ),
+                        ft.Container(
+                            expand=True,
+                            margin=metrics.margin,
+                            bgcolor=palette.right_panel,
+                            border_radius=ft.BorderRadius.all(
+                                metrics.border_radius
+                            ),
+                        ),
+                    ],
+                ),
+                ft.Container(
+                    height=metrics.bottom_bar_height,
+                    margin=metrics.margin,
+                    bgcolor=palette.bottom_bar,
+                    border_radius=ft.BorderRadius.all(metrics.border_radius),
+                ),
+            ],
         )
 
     def _skeleton(
