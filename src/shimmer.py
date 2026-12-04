@@ -163,44 +163,61 @@ class AppShimmer:
             fade_layer=fade_layer,
         )
 
+    def _root_layout(self, controls: list[ft.Control]) -> ft.Control:
+        return ft.Container(
+            expand=True,
+            padding=self.page.padding,
+            content=ft.Column(
+                expand=True,
+                spacing=self.page.spacing,
+                alignment=self.page.vertical_alignment,
+                horizontal_alignment=self.page.horizontal_alignment,
+                controls=controls,
+            ),
+        )
+
     def _main_surfaces(
         self,
         metrics: ScreenMetrics,
         palette: Palette,
     ) -> ft.Control:
-        return ft.Column(
-            expand=True,
-            spacing=0,
-            controls=[
-                ft.Row(
+        return self._root_layout(
+            [
+                ft.SafeArea(
                     expand=True,
-                    spacing=0,
-                    controls=[
-                        ft.Container(
-                            expand=True,
-                            margin=metrics.margin,
-                            bgcolor=palette.left_panel,
-                            border_radius=ft.BorderRadius.all(
-                                metrics.border_radius
+                    content=ft.Row(
+                        expand=True,
+                        controls=[
+                            ft.Container(
+                                expand=True,
+                                margin=metrics.margin,
+                                bgcolor=palette.left_panel,
+                                border_radius=ft.BorderRadius.all(
+                                    metrics.border_radius
+                                ),
                             ),
-                        ),
-                        ft.Container(
-                            expand=True,
-                            margin=metrics.margin,
-                            bgcolor=palette.right_panel,
-                            border_radius=ft.BorderRadius.all(
-                                metrics.border_radius
+                            ft.Container(
+                                expand=True,
+                                margin=metrics.margin,
+                                bgcolor=palette.right_panel,
+                                border_radius=ft.BorderRadius.all(
+                                    metrics.border_radius
+                                ),
                             ),
-                        ),
-                    ],
+                        ],
+                    ),
                 ),
-                ft.Container(
+                ft.BottomAppBar(
                     height=metrics.bottom_bar_height,
                     margin=metrics.margin,
+                    padding=ft.Padding.symmetric(
+                        horizontal=metrics.px(16),
+                        vertical=metrics.px(12),
+                    ),
                     bgcolor=palette.bottom_bar,
                     border_radius=ft.BorderRadius.all(metrics.border_radius),
                 ),
-            ],
+            ]
         )
 
     def _skeleton(
@@ -210,13 +227,8 @@ class AppShimmer:
     ) -> ft.Control:
         tile_controls = [
             ft.Container(
-                alignment=ft.Alignment.TOP_CENTER,
-                content=ft.Container(
-                    width=metrics.component_size,
-                    height=metrics.component_size,
-                    bgcolor=palette.palette_row,
-                    border_radius=ft.BorderRadius.all(metrics.px(10)),
-                ),
+                bgcolor=palette.palette_row,
+                border_radius=ft.BorderRadius.all(metrics.px(10)),
             )
             for _ in range(WIDGET_COUNT)
         ]
@@ -281,20 +293,17 @@ class AppShimmer:
                 ],
             ),
         )
-        return ft.Column(
-            expand=True,
-            spacing=0,
-            controls=[
+        return self._root_layout(
+            [
                 ft.SafeArea(
                     expand=True,
                     content=ft.Row(
                         expand=True,
-                        spacing=0,
                         controls=[left_panel, right_panel],
                     ),
                 ),
                 bottom_bar,
-            ],
+            ]
         )
 
     def _startup_gradient(self, palette: Palette) -> ft.LinearGradient:
