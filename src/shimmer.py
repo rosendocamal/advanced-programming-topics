@@ -7,13 +7,13 @@ import flet as ft
 
 from layout import PALETTES, WIDGET_COUNT, Palette, ScreenMetrics
 
-STARTUP_SHIMMER_SECONDS = 3.0
+STARTUP_TOTAL_SECONDS = 2.0
 STARTUP_SETTLE_SECONDS = 1.0
 SHIMMER_PERIOD_MS = 1000
 SHIMMER_SETTLE_MS = 1000
-CLOSE_SHIMMER_SECONDS = 2.0
-CLOSE_SHIMMER_MS = 2000
-SHIMMER_SURFACE_OPACITY = 0.45
+CLOSE_TOTAL_SECONDS = 2.0
+CLOSE_DARKEN_SECONDS = 1.0
+CLOSE_DARKEN_MS = 1000
 
 
 @dataclass(slots=True)
@@ -43,7 +43,7 @@ class AppShimmer:
         self.page.run_task(self._finish_startup, overlay)
 
     async def _finish_startup(self, overlay: _Overlay) -> None:
-        await asyncio.sleep(STARTUP_SHIMMER_SECONDS - STARTUP_SETTLE_SECONDS)
+        await asyncio.sleep(STARTUP_TOTAL_SECONDS - STARTUP_SETTLE_SECONDS)
         if self._closing or self._overlay is not overlay.control:
             return
         overlay.shimmer_layer.opacity = 0
@@ -61,12 +61,14 @@ class AppShimmer:
         self._overlay = overlay.control
         self.page.overlay.append(overlay.control)
         self.page.update()
-        await asyncio.sleep(0.05)
+        await asyncio.sleep(CLOSE_TOTAL_SECONDS - CLOSE_DARKEN_SECONDS)
+        if self._overlay is not overlay.control:
+            return
         fade_layer = overlay.fade_layer
         if fade_layer is not None:
             fade_layer.opacity = 1
             fade_layer.update()
-        await asyncio.sleep(CLOSE_SHIMMER_SECONDS)
+        await asyncio.sleep(CLOSE_DARKEN_SECONDS)
         self._remove_overlay(overlay.control)
 
     def _discard_overlay(self) -> None:
@@ -91,19 +93,12 @@ class AppShimmer:
         *,
         closing: bool,
     ) -> _Overlay:
-        default_palette = PALETTES["default"]
-        active_palette = palette if closing else default_palette
-        layers: list[ft.Control] = []
-        if not closing:
-            layers.append(
-                ft.Container(
-                    left=0,
-                    top=0,
-                    right=0,
-                    bottom=0,
-                    content=self._main_surfaces(metrics, default_palette),
-                )
-            )
+        active_palette = palette if closing else PALETTES["default"]
+        gradient = (
+            self._closing_gradient(active_palette)
+            if closing
+            else self._startup_gradient(active_palette)
+        )
         shimmer_layer = ft.Container(
             left=0,
             top=0,
@@ -119,13 +114,13 @@ class AppShimmer:
                 else None
             ),
             content=ft.Shimmer(
-                gradient=self._gradient(active_palette),
+                gradient=gradient,
                 direction=ft.ShimmerDirection.LTR,
                 period=SHIMMER_PERIOD_MS,
                 content=self._skeleton(metrics, active_palette),
             ),
         )
-        layers.append(shimmer_layer)
+        layers: list[ft.Control] = [shimmer_layer]
         fade_layer: ft.Container | None = None
         if closing:
             fade_layer = ft.Container(
@@ -136,7 +131,7 @@ class AppShimmer:
                 bgcolor=ft.Colors.BLACK,
                 opacity=0,
                 animate_opacity=ft.Animation(
-                    duration=CLOSE_SHIMMER_MS,
+                    duration=CLOSE_DARKEN_MS,
                     curve=ft.AnimationCurve.EASE_IN,
                 ),
             )
@@ -155,46 +150,6 @@ class AppShimmer:
             fade_layer=fade_layer,
         )
 
-    def _main_surfaces(
-        self,
-        metrics: ScreenMetrics,
-        palette: Palette,
-    ) -> ft.Control:
-        return ft.Column(
-            expand=True,
-            spacing=0,
-            controls=[
-                ft.Row(
-                    expand=True,
-                    spacing=0,
-                    controls=[
-                        ft.Container(
-                            expand=True,
-                            margin=metrics.margin,
-                            bgcolor=palette.left_panel,
-                            border_radius=ft.BorderRadius.all(
-                                metrics.border_radius
-                            ),
-                        ),
-                        ft.Container(
-                            expand=True,
-                            margin=metrics.margin,
-                            bgcolor=palette.right_panel,
-                            border_radius=ft.BorderRadius.all(
-                                metrics.border_radius
-                            ),
-                        ),
-                    ],
-                ),
-                ft.Container(
-                    height=metrics.bottom_bar_height,
-                    margin=metrics.margin,
-                    bgcolor=palette.bottom_bar,
-                    border_radius=ft.BorderRadius.all(metrics.border_radius),
-                ),
-            ],
-        )
-
     def _skeleton(
         self,
         metrics: ScreenMetrics,
@@ -202,8 +157,13 @@ class AppShimmer:
     ) -> ft.Control:
         tile_controls = [
             ft.Container(
-                bgcolor=palette.palette_row,
-                border_radius=ft.BorderRadius.all(metrics.px(10)),
+                alignment=ft.Alignment.TOP_CENTER,
+                content=ft.Container(
+                    width=metrics.component_size,
+                    height=metrics.component_size,
+                    bgcolor=palette.palette_row,
+                    border_radius=ft.BorderRadius.all(metrics.px(10)),
+                ),
             )
             for _ in range(WIDGET_COUNT)
         ]
@@ -211,11 +171,9 @@ class AppShimmer:
             expand=True,
             margin=metrics.margin,
             padding=metrics.padding,
-            bgcolor=ft.Colors.with_opacity(
-                SHIMMER_SURFACE_OPACITY,
-                palette.left_panel,
-            ),
+            bgcolor=palette.left_panel,
             border_radius=ft.BorderRadius.all(metrics.border_radius),
+            alignment=ft.Alignment.CENTER,
             content=ft.GridView(
                 expand=True,
                 runs_count=metrics.grid_columns,
@@ -229,11 +187,9 @@ class AppShimmer:
             expand=True,
             margin=metrics.margin,
             padding=metrics.padding,
-            bgcolor=ft.Colors.with_opacity(
-                SHIMMER_SURFACE_OPACITY,
-                palette.right_panel,
-            ),
+            bgcolor=palette.right_panel,
             border_radius=ft.BorderRadius.all(metrics.border_radius),
+            alignment=ft.Alignment.TOP_LEFT,
             content=ft.Column(
                 expand=True,
                 spacing=metrics.px(12),
@@ -248,28 +204,25 @@ class AppShimmer:
                 ],
             ),
         )
-        bottom_bar = ft.Container(
+        bottom_bar = ft.BottomAppBar(
             height=metrics.bottom_bar_height,
             margin=metrics.margin,
             padding=ft.Padding.symmetric(
-                horizontal=metrics.padding,
-                vertical=metrics.px(10),
+                horizontal=metrics.px(16),
+                vertical=metrics.px(12),
             ),
-            bgcolor=ft.Colors.with_opacity(
-                SHIMMER_SURFACE_OPACITY,
-                palette.bottom_bar,
-            ),
+            bgcolor=palette.bottom_bar,
             border_radius=ft.BorderRadius.all(metrics.border_radius),
             content=ft.Row(
                 alignment=ft.MainAxisAlignment.END,
                 vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                spacing=metrics.px(12),
+                spacing=metrics.px(10),
                 controls=[
                     ft.Container(
-                        width=metrics.px(32),
-                        height=metrics.px(32),
+                        width=metrics.px(48),
+                        height=metrics.px(48),
                         bgcolor=palette.palette_row,
-                        border_radius=ft.BorderRadius.all(metrics.px(16)),
+                        border_radius=ft.BorderRadius.all(metrics.px(24)),
                     )
                     for _ in range(3)
                 ],
@@ -279,16 +232,19 @@ class AppShimmer:
             expand=True,
             spacing=0,
             controls=[
-                ft.Row(
+                ft.SafeArea(
                     expand=True,
-                    spacing=0,
-                    controls=[left_panel, right_panel],
+                    content=ft.Row(
+                        expand=True,
+                        spacing=0,
+                        controls=[left_panel, right_panel],
+                    ),
                 ),
                 bottom_bar,
             ],
         )
 
-    def _gradient(self, palette: Palette) -> ft.LinearGradient:
+    def _startup_gradient(self, palette: Palette) -> ft.LinearGradient:
         return ft.LinearGradient(
             begin=ft.Alignment(-1, 0),
             end=ft.Alignment(1, 0),
@@ -300,4 +256,18 @@ class AppShimmer:
                 palette.accent,
             ],
             stops=[0.0, 0.3, 0.5, 0.7, 1.0],
+        )
+
+    def _closing_gradient(self, palette: Palette) -> ft.LinearGradient:
+        return ft.LinearGradient(
+            begin=ft.Alignment(-1, 0),
+            end=ft.Alignment(1, 0),
+            colors=[
+                palette.left_panel,
+                palette.code.keyword,
+                palette.code.function,
+                palette.code.builtin,
+                palette.accent,
+            ],
+            stops=[0.0, 0.25, 0.5, 0.75, 1.0],
         )

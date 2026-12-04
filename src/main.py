@@ -375,10 +375,16 @@ class Dashboard:
             exit_button,
         ]
         self.bottom_bar = ft.BottomAppBar(
+            height=self.metrics.bottom_bar_height,
             margin=self.metrics.margin,
+            padding=ft.Padding.symmetric(
+                horizontal=self.metrics.px(16),
+                vertical=self.metrics.px(12),
+            ),
             border_radius=ft.BorderRadius.all(self.metrics.border_radius),
             bgcolor=self.palette.bottom_bar,
             content=ft.Row(
+                spacing=self.metrics.px(10),
                 controls=[
                     ft.Container(expand=True),
                     clear_button,
