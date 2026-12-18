@@ -16,8 +16,8 @@
   programa: "",
   materia: "Tópicos Avanzados de Programación",
   profesor: "José Noé Pool Ay",
-  ciudad: "Playa del Carmen, Quintana Roo",
-  pais: "",
+  ciudad: "Playa del Carmen",
+  pais: "México",
 )
 
 #let members = (
@@ -600,6 +600,10 @@ El proyecto ofrece una aplicación de escritorio multiplataforma que combina qui
 == Licencia
 
 El código se publica bajo licencia MIT. Consúltese el documento `LICENSE` del repositorio.
+
+== Proyecto
+
+El acceso al proyecto es mediante el repositorio de GitHub. Consúltese el hipervínculo https://github.com/rosendocamal/advanced-programming-topics.
 
 // =====================================================================
 #set par(first-line-indent: 0pt)
