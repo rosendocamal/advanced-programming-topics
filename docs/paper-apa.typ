@@ -221,8 +221,8 @@
 #align(center, text(weight: "bold")[#paper-title])
 
 = Introducción
-#[
-#set par(first-line-indent: 0.5cm)
+
+#par(first-line-indent: 1.25cm)[
 El proyecto es una aplicación de escritorio multiplataforma (Windows, macOS, Linux) que consiste en dos paneles (columnas) principales. El primer panel contiene pequeños componentes con funcionalidades básicas tal que, al presionarlos, el segundo panel muestra el código fuente del componente.
 ]
 
