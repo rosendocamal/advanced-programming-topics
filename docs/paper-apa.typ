@@ -218,13 +218,13 @@
 // =====================================================================
 //  CUERPO
 // =====================================================================
-#align(center, text(weight: "bold")[#paper-title]) #align(right)[ #box(width: 85%) [#align(left)[
+#align(center, text(weight: "bold")[#paper-title])
 
 = Introducción
 
+#pad(left: 1.25cm)[
+  #set par(first-line-indent: 0pt)
 El proyecto es una aplicación de escritorio multiplataforma (Windows, macOS, Linux) que consiste en dos paneles (columnas) principales. El primer panel contiene pequeños componentes con funcionalidades básicas tal que, al presionarlos, el segundo panel muestra el código fuente del componente.
-]
-]
 ]
 
 Este documento presenta los datos institucionales y del equipo, las capacidades del proyecto, los requisitos y la instalación, el flujo de la aplicación, las tecnologías utilizadas, la arquitectura y las decisiones de diseño, un análisis del conjunto de componentes y el _roadmap_. Las capturas de pantalla de la aplicación se incluyen en el Anexo A.
