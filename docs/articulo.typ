@@ -234,7 +234,9 @@
 // =====================================================================
 = Introducción
 
+#pad(left: 1.25cm)[
 El proyecto es una aplicación de escritorio multiplataforma (Windows, macOS, Linux) que consiste en dos paneles (columnas) principales. El primer panel contiene pequeños componentes con funcionalidades básicas tal que, al presionarlos, el segundo panel muestra el código fuente del componente.
+]
 
 El presente documento se organiza como sigue. La Sección II presenta los datos institucionales y del equipo. La Sección III describe las capacidades del proyecto. La Sección IV trata los requisitos y la instalación. La Sección V detalla el flujo de la aplicación, la Sección VI enumera las tecnologías utilizadas y la Sección VII describe la arquitectura y las decisiones de diseño. La Sección VIII analiza el conjunto de componentes, la Sección IX presenta el _roadmap_ y la Sección X expone las conclusiones.
 
