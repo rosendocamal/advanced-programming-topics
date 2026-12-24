@@ -1,0 +1,36 @@
+name: Compile Typst PDF
+
+on:
+  push:
+    branches:
+      - develop
+    paths:
+      - "docs/paper-apa.typ"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: develop
+
+      - name: Install Typst
+        uses: typst-community/setup-typst@v3
+
+      - name: Compile paper-apa.pdf
+        run: typst compile docs/paper-apa.typ docs/paper-apa.pdf
+
+      - name: Commit updated PDF
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/paper-apa.pdf
+          if ! git diff --staged --quiet; then
+            git commit -m "docs: auto-compile paper-apa.pdf [skip ci]"
+            git push
+          fi
